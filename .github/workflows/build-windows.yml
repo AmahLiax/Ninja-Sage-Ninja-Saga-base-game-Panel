@@ -1,0 +1,29 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          cd desktop_app
+          python -m pip install --upgrade pip
+          pip install pycryptodome Py3AMF keyboard pywebview fastapi uvicorn jinja2 anyio aiofiles python-multipart pyinstaller
+      - name: Build EXE
+        run: |
+          cd desktop_app
+          pyinstaller --onefile --windowed --name "NinjaSagePanel" multi-launcher.py
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: NinjaSagePanel-Windows
+          path: desktop_app/dist/NinjaSagePanel.exe
